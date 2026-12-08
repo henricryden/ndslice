@@ -442,7 +442,7 @@ class H5DatasetSelector(DatasetSelector):
             dataset_path, field_name = parts
             dset = self.h5_file[dataset_path]
             
-            if field_name in (dset.dtype.names or []):
+            if isinstance(dset, self.h5.Dataset) and field_name in (dset.dtype.names or []):
                 field_data = dset[field_name]
                 # Remove singleton dataset dimension if present
                 if dset.shape == (1,):
@@ -482,8 +482,9 @@ class H5DatasetSelector(DatasetSelector):
                 elif isinstance(item, self.h5.Dataset):
                     is_compatible = full_path in self.compatible_paths
                     
-                    # Add compound datasets as groups (like MATLAB structs)
-                    if self._is_compound_dataset(item):
+                    # Display recognized complex pairs as selectable volumes.
+                    # Other compound datasets expose their fields as children.
+                    if self._is_compound_dataset(item) and not is_compatible:
                         dataset_item = self._add_group(parent_item, key, full_path, "Compound")
                         dataset_item.setExpanded(True)
                         
